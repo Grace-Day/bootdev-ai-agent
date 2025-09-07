@@ -21,8 +21,6 @@ if len(sys.argv) < 2:
 
 # Vars
 prompt = sys.argv[1]
-verbose = False
-if sys.argv[-1] == "--verbose": verbose = True
 
 def main():
     client = genai.Client(api_key=api_key)
@@ -34,7 +32,7 @@ def main():
         contents=messages
     )
     print(response.text)
-    if verbose:
+    if "--verbose" in sys.argv:
         print(
             f"User prompt: {prompt}\n"
             f"Prompt tokens: {response.usage_metadata.prompt_token_count}\n"
