@@ -55,15 +55,15 @@ schema_run_python_file = types.FunctionDeclaration(
         properties={
             "working_directory": types.Schema(
                 type=types.Type.STRING,
-                description="The directory where the Python file to execute is, relative to the working directory. If not provided, runs files in the working directory itself.",
+                description="The directory where the Python file to execute is, relative to the working directory. If not provided, no need to set.",
             ),
             "file_path": types.Schema(
                 type=types.Type.STRING,
-                description="The name of the file to execute, must include the .py extension.",
+                description="The name of the file to execute, including the .py extension.",
             ),
             "args": types.Schema(
                 type=types.Type.STRING,
-                description="A Python list ([]) of arguments to include, any space should make a new item in the list. So '--verbose true' would be ['--verbose', 'true'].",
+                description="An optional Python list ([]) of arguments to include, any space should make a new item in the list. So '--verbose true' would be ['--verbose', 'true']. If not provided no need to set.",
             ),
         },
     ),

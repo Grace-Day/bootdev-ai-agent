@@ -6,10 +6,12 @@ from google import genai
 from google.genai import types
 
 # Functions
-from functions.get_files_info import get_files_info
-from functions.get_file_content import get_file_content
-from functions.write_file import write_file
-from functions.run_python_file import run_python_file
+# from functions.get_files_info import get_files_info
+# from functions.get_file_content import get_file_content
+# from functions.write_file import write_file
+# from functions.run_python_file import run_python_file
+from functions.call_function import call_function
+
 # Schemas
 from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
@@ -49,7 +51,7 @@ When a user asks a question or makes a request, make a function call plan. You c
 
 All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
 """
-    wd = os.getcwd()
+    if "--verbose" in sys.argv: verbose = True
 
     messages = [
         types.Content(role="user", parts=[types.Part(text=prompt)]),
@@ -75,15 +77,15 @@ All paths you provide should be relative to the working directory. You do not ne
 
     # Print response / call functions
     if response.function_calls:
-        for part in response.function_calls:
-            print(f"Calling function: {part.name}({part.args})")
-            if part.name == "get_files_info":
-                result = get_files_info(wd, directory=part.args.get("directory"))
-                print(result)
+        fcall_result = call_function(response.function_calls[0], verbose)
+        if not fcall_result.parts[0].function_response.response:
+            raise Exception("Error: No parts.function_response.response!")
+        if verbose:
+            print(f"-> {fcall_result.parts[0].function_response.response['result']}")
     else:
         print(response.text)
 
-    if "--verbose" in sys.argv:
+    if verbose:
         print(
             f"User prompt: {prompt}\n"
             f"Prompt tokens: {response.usage_metadata.prompt_token_count}\n"
