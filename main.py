@@ -4,6 +4,8 @@ import sys
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+# Functions
+from functions.get_files_info import get_files_info
 
 # Env Vars
 load_dotenv() # Env Vars from .env
@@ -27,10 +29,12 @@ def main():
     messages = [
         types.Content(role="user", parts=[types.Part(text=prompt)]),
     ]
+
     response = client.models.generate_content(
         model="gemini-2.0-flash-001", 
         contents=messages
     )
+
     print(response.text)
     if "--verbose" in sys.argv:
         print(
