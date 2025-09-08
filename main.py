@@ -50,9 +50,13 @@ When a user asks a question or makes a request, make a function call plan. You c
 - Write or overwrite files
 
 All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
+If the user doesn't specify a file name you should list out the files first to see if 'main.py' or a similar file exist, and work with that file if it does.
+The user can not respond after the first message so you will need to make assumptions.
 """
+    verbose = False
     if "--verbose" in sys.argv: verbose = True
-
+    max_iterations = 20
+    iterations_counter = 0
     messages = [
         types.Content(role="user", parts=[types.Part(text=prompt)]),
     ]
@@ -68,29 +72,41 @@ All paths you provide should be relative to the working directory. You do not ne
     )
 
     # Send prompt and setup available functions, system prompt, and context
-    response = client.models.generate_content(
-        model="gemini-2.0-flash-001", 
-        contents=messages,
-        config=types.GenerateContentConfig(
-            tools=[available_functions], system_instruction=system_prompt),
-        )
+    while iterations_counter <= max_iterations:
+        iterations_counter += 1
+        response = client.models.generate_content(
+            model="gemini-2.0-flash-001", 
+            contents=messages,
+            config=types.GenerateContentConfig(
+                tools=[available_functions], system_instruction=system_prompt),
+            )
 
-    # Print response / call functions
-    if response.function_calls:
-        fcall_result = call_function(response.function_calls[0], verbose)
-        if not fcall_result.parts[0].function_response.response:
-            raise Exception("Error: No parts.function_response.response!")
+        for candidate in response.candidates:
+            messages.append(candidate.content)
+
+        # add result of function calls to messages
+        if response.function_calls:
+            fcall_result = call_function(response.function_calls[0], verbose)
+            if not fcall_result.parts[0].function_response.response:
+                raise Exception("Error: No parts.function_response.response!")
+
+            fcall_result_out = fcall_result.parts[0].function_response.response['result']
+            messages.append(types.Content(role="user", parts=[fcall_result.parts[0]]))
+            if verbose:
+                print(f"Model called function, result:\n{fcall_result_out}")
+            continue
+
+        if response.text and response.text.strip():
+            print(response.text)
+            break
+
+
         if verbose:
-            print(f"-> {fcall_result.parts[0].function_response.response['result']}")
-    else:
-        print(response.text)
-
-    if verbose:
-        print(
-            f"User prompt: {prompt}\n"
-            f"Prompt tokens: {response.usage_metadata.prompt_token_count}\n"
-            f"Response tokens: {response.usage_metadata.candidates_token_count}"
-        )
+            print(
+                f"User prompt: {prompt}\n"
+                f"Prompt tokens: {response.usage_metadata.prompt_token_count}\n"
+                f"Response tokens: {response.usage_metadata.candidates_token_count}"
+            )
 
 if __name__ == "__main__":
     main()

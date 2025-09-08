@@ -15,12 +15,17 @@ class Calculator:
             "*": 2,
             "/": 2,
         }
+        self.steps = []
 
     def evaluate(self, expression):
+        self.steps = []
         if not expression or expression.isspace():
             return None
         tokens = expression.strip().split()
         return self._evaluate_infix(tokens)
+
+    def get_steps(self):
+        return self.steps
 
     def _evaluate_infix(self, tokens):
         values = []
@@ -33,7 +38,7 @@ class Calculator:
                     and operators[-1] in self.operators
                     and self.precedence[operators[-1]] >= self.precedence[token]
                 ):
-                    self._apply_operator(operators, values)
+                    self._apply_operator(operators, values, token)
                 operators.append(token)
             else:
                 try:
@@ -49,7 +54,7 @@ class Calculator:
 
         return values[0]
 
-    def _apply_operator(self, operators, values):
+    def _apply_operator(self, operators, values, current_token=None):
         if not operators:
             return
 
@@ -59,4 +64,6 @@ class Calculator:
 
         b = values.pop()
         a = values.pop()
-        values.append(self.operators[operator](a, b))
+        result = self.operators[operator](a, b)
+        self.steps.append(f'{a} {operator} {b} = {result}')
+        values.append(result)

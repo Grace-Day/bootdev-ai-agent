@@ -16,7 +16,8 @@ def main():
     expression = " ".join(sys.argv[1:])
     try:
         result = calculator.evaluate(expression)
-        to_print = render(expression, result)
+        steps = calculator.get_steps()
+        to_print = render(expression, result, steps)
         print(to_print)
     except Exception as e:
         print(f"Error: {e}")

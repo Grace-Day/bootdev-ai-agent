@@ -1,12 +1,14 @@
 # render.py
 
-def render(expression, result):
+def render(expression, result, steps=None):
     if isinstance(result, float) and result.is_integer():
         result_str = str(int(result))
     else:
         result_str = str(result)
 
     box_width = max(len(expression), len(result_str)) + 4
+    if steps:
+        box_width = max(box_width, max(len(step) for step in steps) + 4)
 
     box = []
     box.append("┌" + "─" * box_width + "┐")
@@ -14,6 +16,14 @@ def render(expression, result):
         "│" + " " * 2 + expression + " " * (box_width - len(expression) - 2) + "│"
     )
     box.append("│" + " " * box_width + "│")
+
+    if steps:
+        for step in steps:
+            box.append(
+                "│" + " " * 2 + step + " " * (box_width - len(step) - 2) + "│"
+            )
+            box.append("│" + " " * box_width + "│")
+
     box.append("│" + " " * 2 + "=" + " " * (box_width - 3) + "│")
     box.append("│" + " " * box_width + "│")
     box.append(
