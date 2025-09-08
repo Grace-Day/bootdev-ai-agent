@@ -1,5 +1,6 @@
 # Imports
 import os
+from google.genai import types
 
 # Variables
 MAX_CHARS = 10000
@@ -32,3 +33,21 @@ def get_file_content(working_directory, file_path):
     if len(f.read()) > MAX_CHARS:
       listing.append(f'[...File "{want_full_path.split('/')[-1]}" truncated at {MAX_CHARS} characters]')
   return "\n".join(sorted(listing))
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Get the content of a file in the specified directory, if it is longer than {MAX_CHARS} characters it will be truncated.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "working_directory": types.Schema(
+                type=types.Type.STRING,
+                description="The directory to read files from, relative to the working directory. If not provided, read files in the working directory itself.",
+            ),
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The name of the file to read including it's extension.",
+            ),
+        },
+    ),
+)

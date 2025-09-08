@@ -1,5 +1,6 @@
 # Imports
 import os
+from google.genai import types
 
 def write_file(working_directory, file_path, content):
   # Check user has provided strings
@@ -36,3 +37,25 @@ def write_file(working_directory, file_path, content):
     return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
   except Exception as e:
     return f"Error: {e}"
+
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="Write some contents to a file, if the file already exists it will be overwritten.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "working_directory": types.Schema(
+                type=types.Type.STRING,
+                description="The directory we want to write to, relative to the working directory. If not provided, write file in the working directory itself.",
+            ),
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The name of the file to write including it's extension.",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="What we want to put in the file.",
+            ),
+        },
+    ),
+)

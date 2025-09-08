@@ -1,6 +1,7 @@
 # Imports
 import os
 import subprocess
+from google.genai import types
 
 def run_python_file(working_directory, file_path, args=[]):
   # Check user has provided strings
@@ -45,3 +46,25 @@ def run_python_file(working_directory, file_path, args=[]):
   if run.returncode != 0:
     result += f'Process exited with code {run.returncode}'
   return result
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Run a Python file using uv run. Adding uv run is not needed, the function will do that.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "working_directory": types.Schema(
+                type=types.Type.STRING,
+                description="The directory where the Python file to execute is, relative to the working directory. If not provided, runs files in the working directory itself.",
+            ),
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The name of the file to execute, must include the .py extension.",
+            ),
+            "args": types.Schema(
+                type=types.Type.STRING,
+                description="A Python list ([]) of arguments to include, any space should make a new item in the list. So '--verbose true' would be ['--verbose', 'true'].",
+            ),
+        },
+    ),
+)
